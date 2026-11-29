@@ -974,8 +974,10 @@ function teacherDraftCard(id, data, studentDocs, invites = []) {
         teacherNote: String(latest.feedback || ''),
         materials: String(latest.materials || ''),
         ...(activeInvite?.nextLesson ? { nextLesson: activeInvite.nextLesson } : {}),
-        termCompleted: Number(activeInvite?.termCompleted) || 0,
-        termTotal: Number(activeInvite?.termTotal) || 0,
+        ...(Number(activeInvite?.termTotal) > 0 ? {
+          termCompleted: Number(activeInvite.termCompleted) || 0,
+          termTotal: Number(activeInvite.termTotal)
+        } : {}),
         updatedAt: serverTimestamp()
       });
       for (const invite of invites.filter((item) => item.data().active)) {
