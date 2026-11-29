@@ -23,3 +23,23 @@
 .preview-content.draft-preview .student-extra,.preview-content.draft-preview .student-messages{display:none}.login-actions{display:grid;gap:10px;justify-items:start}.temp-invite-form{display:grid;gap:14px;max-width:600px}.temp-invite-form .primary-button{justify-self:start}.temp-invite-form input,.temp-invite-row input{width:100%;padding:10px 12px;border:1px solid #d5c4b7;border-radius:9px;background:white;color:var(--ink);font:inherit}.text-button{margin-top:16px;padding:0;border:0;background:transparent;color:var(--green);font-weight:700;text-decoration:underline}.temp-link-box{margin-top:22px}.temp-link-box button{margin-right:10px}.temp-invite-tools{margin-top:22px;padding:17px;border:1px solid var(--line);border-radius:12px;background:#fff8f1}.temp-invite-tools h4{margin:0 0 4px}.temp-invite-tools p{margin:0 0 13px}.temp-invite-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:12px 0;border-top:1px solid var(--line)}.temp-invite-row strong{flex-basis:100%}.temp-invite-row input{flex:1 1 280px;font-size:.86rem}
 .lesson-history-row{padding:13px 0;border-top:1px solid var(--line)}.lesson-history-row>summary{cursor:pointer;font-weight:700;color:var(--ink)}.lesson-history-row .lesson-editor{padding-top:12px}.lesson-history-row .primary-button{justify-self:start}.plan-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px;padding:20px;border:1px solid var(--line);border-radius:12px}.plan-edit legend{padding:0 8px;font-weight:700}.plan-edit textarea{min-height:72px}#plans-form>.primary-button{margin-top:6px}@media(max-width:640px){.plan-edit{grid-template-columns:1fr}}
 @media(max-width:640px){.schedule-form{grid-template-columns:1fr}.schedule-form .full{grid-column:auto}.preview-picker{align-items:stretch;flex-direction:column}}
+
+/* Keep the established classroom style while giving the next class and term a clear first stop. */
+[data-portal="student"].has-account .intro{display:none}
+.learning-overview{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:18px;background:#f7e9db}
+.learning-overview>section{min-width:0;padding:0 24px 0 0}
+.learning-overview>section+section{border-left:1px solid var(--line);padding:0 0 0 30px}
+.learning-overview h3{margin:3px 0 9px}
+.learning-overview .featured-value{margin:8px 0;font-family:"Iowan Old Style","Songti TC",serif;font-size:clamp(1.3rem,2.7vw,1.8rem);font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.learning-overview .term-count{margin:8px 0 12px;font-size:clamp(1.35rem,2.8vw,1.85rem);font-weight:800;line-height:1.4}
+.learning-overview .overview-hint{margin:9px 0 0;color:var(--muted);font-size:.9rem}
+.term-progress{display:block;width:100%;height:14px;accent-color:#9b614f}
+.term-progress::-webkit-progress-bar{border-radius:999px;background:#e7d2c5}
+.term-progress::-webkit-progress-value{border-radius:999px;background:#9b614f}
+.term-progress::-moz-progress-bar{border-radius:999px;background:#9b614f}
+.temp-invite-editor{margin:5px 0 14px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#fffaf4}
+.temp-invite-editor summary{font-weight:700;cursor:pointer}
+.temp-invite-editor form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.temp-invite-editor form .field:first-child,.temp-invite-editor form button{grid-column:1/-1}
+.temp-invite-editor form button{justify-self:start}
+@media(max-width:640px){.learning-overview{grid-template-columns:1fr}.learning-overview>section{padding:0}.learning-overview>section+section{margin-top:22px;padding:20px 0 0;border-left:0;border-top:1px solid var(--line)}.temp-invite-editor form{grid-template-columns:1fr}}
