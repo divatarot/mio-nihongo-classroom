@@ -45,7 +45,8 @@
 
       <section id="temporary-view" hidden aria-labelledby="temp-title">
         <div class="section-head"><div><p class="eyebrow">わたしの教室</p><h2 id="temp-title">嗨，<span id="temp-name">同學</span>。</h2><p>你的課堂小筆記先放在這裡，之後可以連結自己的 Google 帳號。</p></div><span class="private-badge">臨時專屬頁</span></div>
-        <div class="student-grid"><article class="paper next-card"><p class="card-kicker">下次見面</p><h3>下次上課時間</h3><p id="temp-next-lesson" class="featured-value"></p></article><article class="paper"><p class="card-kicker">いまここ</p><h3>目前進度</h3><p id="temp-progress" class="preserve-lines"></p></article><article class="paper"><p class="card-kicker">先生から</p><h3>老師的提醒</h3><p id="temp-note" class="preserve-lines"></p></article><article class="paper"><p class="card-kicker">少しずつ</p><h3>這週練習</h3><p id="temp-homework" class="preserve-lines"></p></article><article class="paper materials-card"><p class="card-kicker">持ちもの</p><h3>教材與連結</h3><div id="temp-materials"></div></article></div>
+        <div class="paper learning-overview"><section><p class="card-kicker">下次見面</p><h3>下一堂課</h3><p id="temp-next-lesson" class="featured-value"></p><p class="overview-hint">時間以台灣時間為準</p></section><section><p class="card-kicker">少しずつ</p><h3>本期學習進度</h3><p id="temp-term-count" class="term-count">老師尚未設定堂數</p><progress id="temp-term-progress" class="term-progress" value="0" max="1" hidden aria-label="本期已完成堂數"></progress><p id="temp-term-caption" class="overview-hint">完成堂數由老師更新</p></section></div>
+        <div class="student-grid"><article class="paper"><p class="card-kicker">いまここ</p><h3>目前學到哪裡</h3><p id="temp-progress" class="preserve-lines"></p></article><article class="paper"><p class="card-kicker">先生から</p><h3>老師的提醒</h3><p id="temp-note" class="preserve-lines"></p></article><article class="paper"><p class="card-kicker">少しずつ</p><h3>這週練習</h3><p id="temp-homework" class="preserve-lines"></p></article><article class="paper materials-card"><p class="card-kicker">持ちもの</p><h3>教材與連結</h3><div id="temp-materials"></div></article></div>
         <section class="lesson-section"><div class="section-head"><div><p class="eyebrow">これまでの一歩</p><h3>每堂課的小筆記</h3></div></div><div id="temp-lessons" class="lesson-list"></div></section>
         <section class="paper temp-link-box"><h3>把這間教室帶到自己的 Google 帳號</h3><p id="temp-link-status">有 Google 帳號時，請在同一台裝置按下方按鈕連結；課堂紀錄會跟著你的帳號。</p><button id="temp-link-google" class="primary-button" type="button">連結我的 Google 帳號</button><button id="temp-request-access" class="secondary-button" type="button" hidden>通知老師開通正式專區</button><p id="temp-request-status" class="helper"></p></section>
       </section>
@@ -61,9 +62,9 @@
 
       <section id="student-view" hidden aria-labelledby="student-title">
         <div class="section-head"><div><p class="eyebrow">わたしの教室</p><h2 id="student-title">嗨，<span id="student-name"></span>。</h2><p>今天也照自己的步調，學一點就很好。</p></div><span class="private-badge">僅你與老師可見</span></div>
+        <div class="paper learning-overview"><section><p class="card-kicker">下次見面</p><h3>下一堂課</h3><p id="next-lesson" class="featured-value"></p><p class="overview-hint">時間以台灣時間為準；需要請假可在下方留言</p></section><section><p class="card-kicker">少しずつ</p><h3>本期學習進度</h3><p id="term-count" class="term-count">老師尚未設定堂數</p><progress id="term-progress" class="term-progress" value="0" max="1" hidden aria-label="本期已完成堂數"></progress><p id="term-caption" class="overview-hint">完成堂數由老師更新</p></section></div>
         <div class="student-grid">
-          <article class="paper next-card"><p class="card-kicker">下次見面</p><h3>下次上課時間</h3><p id="next-lesson" class="featured-value"></p><p>時間以台灣時間為準；想請假或調整時間，可以在下方留言給黑犬老師。</p></article>
-          <article class="paper"><p class="card-kicker">いまここ</p><h3>目前進度</h3><p id="progress" class="preserve-lines"></p></article>
+          <article class="paper"><p class="card-kicker">いまここ</p><h3>目前學到哪裡</h3><p id="progress" class="preserve-lines"></p></article>
           <article class="paper"><p class="card-kicker">先生から</p><h3>老師留言</h3><p id="teacher-note" class="preserve-lines"></p></article>
           <article class="paper"><p class="card-kicker">少しずつ</p><h3>這週練習</h3><p id="homework" class="preserve-lines"></p></article>
           <article class="paper materials-card"><p class="card-kicker">持ちもの</p><h3>教材與連結</h3><ul id="materials"></ul></article>
