@@ -63,6 +63,29 @@ function materialList(raw) {
   return list;
 }
 
+function renderTermProgress(data, prefix = '') {
+  const completed = Number(data.termCompleted);
+  const total = Number(data.termTotal);
+  const count = $(`#${prefix}term-count`);
+  const meter = $(`#${prefix}term-progress`);
+  const caption = $(`#${prefix}term-caption`);
+  const ready = Number.isInteger(completed) && Number.isInteger(total)
+    && total > 0 && total <= 100 && completed >= 0 && completed <= total;
+  meter.hidden = !ready;
+  if (!ready) {
+    count.textContent = '老師尚未設定堂數';
+    caption.textContent = '完成堂數由老師更新';
+    return;
+  }
+  count.textContent = `已完成 ${completed}／${total} 堂`;
+  meter.max = total;
+  meter.value = completed;
+  meter.setAttribute('aria-label', `本期已完成 ${completed} 堂，共 ${total} 堂`);
+  caption.textContent = completed === total
+    ? '這一期已完成，下一期再一起安排。'
+    : `接下來是第 ${completed + 1} 堂。`;
+}
+
 function lessonCard(data) {
   const card = document.createElement('article');
   card.className = 'paper lesson-card';
@@ -120,6 +143,7 @@ async function renderLessons(uid, target) {
 function renderStudent(data, preview = false) {
   $('#student-name').textContent = data.name || (preview ? '同學' : state.user.displayName || '同學');
   $('#next-lesson').textContent = data.nextLesson || '還沒安排下次上課時間';
+  renderTermProgress(data);
   $('#progress').textContent = data.progress || '老師正在整理你的學習進度。';
   $('#teacher-note').textContent = data.teacherNote || '這裡會放老師想告訴你的話。';
   $('#homework').textContent = data.homework || '目前沒有指定練習，先照自己的步調複習就好。';
@@ -196,6 +220,7 @@ function renderTemporaryPortal(data) {
     .filter((item) => item && typeof item === 'object') : [];
   $('#temp-name').textContent = data.name || '同學';
   $('#temp-next-lesson').textContent = data.nextLesson || '下次時間還在討論中';
+  renderTermProgress(data, 'temp-');
   $('#temp-progress').textContent = data.progress || '我們慢慢累積。';
   $('#temp-note').textContent = data.teacherNote || '老師還沒有留下新的提醒。';
   $('#temp-homework').textContent = data.homework || '先照自己的步調複習就好。';
@@ -340,8 +365,13 @@ function makeField(label, key, value, options = {}) {
   caption.textContent = label;
   const input = options.multiline ? document.createElement('textarea') : document.createElement('input');
   input.name = key;
-  input.value = value || '';
-  input.maxLength = options.max || 4000;
+  input.value = value ?? '';
+  if (options.number) {
+    input.type = 'number';
+    input.min = '0';
+    input.max = '100';
+    input.step = '1';
+  } else input.maxLength = options.max || 4000;
   wrapper.append(caption, input);
   if (options.help) {
     const help = document.createElement('span');
@@ -487,6 +517,8 @@ function teacherStudentCard(id, data, privateData = {}) {
   form.append(
     makeField('學員稱呼', 'name', data.name, { max: 80 }),
     makeField('下次上課時間（台灣時間）', 'nextLesson', data.nextLesson, { max: 160, help: '例如：11/30（一）19:00；尚未確認可留空。' }),
+    makeField('本期已完成堂數', 'termCompleted', data.termCompleted ?? 0, { number: true }),
+    makeField('本期總堂數', 'termTotal', data.termTotal ?? 0, { number: true, help: '兩格都填 0 代表尚未設定；例：已完成 5 堂、共 8 堂。' }),
     makeField('目前進度', 'progress', data.progress, { full: true, multiline: true }),
     makeField('老師留言', 'teacherNote', data.teacherNote, { full: true, multiline: true }),
     makeField('作業與練習', 'homework', data.homework, { full: true, multiline: true }),
@@ -510,10 +542,20 @@ function teacherStudentCard(id, data, privateData = {}) {
     event.preventDefault();
     save.disabled = true;
     const values = new FormData(form);
+    const termCompleted = Number(values.get('termCompleted'));
+    const termTotal = Number(values.get('termTotal'));
+    if (!Number.isInteger(termCompleted) || !Number.isInteger(termTotal)
+      || termCompleted < 0 || termTotal < 0 || termTotal > 100
+      || termCompleted > termTotal) {
+      save.disabled = false;
+      setMessage('請確認已完成堂數不大於本期總堂數，且兩格都在 0～100 之間。', true);
+      return;
+    }
     try {
       await state.sdk.firestore.updateDoc(state.sdk.firestore.doc(state.db, 'students', id), {
         name: String(values.get('name') || '').trim(),
         nextLesson: String(values.get('nextLesson') || '').trim(),
+        termCompleted, termTotal,
         progress: String(values.get('progress') || '').trim(),
         teacherNote: String(values.get('teacherNote') || '').trim(),
         homework: String(values.get('homework') || '').trim(),
@@ -925,11 +967,15 @@ function teacherDraftCard(id, data, studentDocs, invites = []) {
         });
       }
       const latest = lessons.at(-1);
+      const activeInvite = invites.find((item) => item.data().active)?.data();
       await updateDoc(doc(state.db, 'students', uid), {
         name: String(data.name || ''),
         progress: latest.content,
         teacherNote: String(latest.feedback || ''),
         materials: String(latest.materials || ''),
+        ...(activeInvite?.nextLesson ? { nextLesson: activeInvite.nextLesson } : {}),
+        termCompleted: Number(activeInvite?.termCompleted) || 0,
+        termTotal: Number(activeInvite?.termTotal) || 0,
         updatedAt: serverTimestamp()
       });
       for (const invite of invites.filter((item) => item.data().active)) {
@@ -984,6 +1030,46 @@ function teacherDraftCard(id, data, studentDocs, invites = []) {
       row.append(input, copy);
     }
     if (valid) {
+      const edit = document.createElement('details');
+      edit.className = 'temp-invite-editor';
+      const editTitle = document.createElement('summary');
+      editTitle.textContent = '更新這位學員看到的下一堂與本期進度';
+      const editForm = document.createElement('form');
+      editForm.append(
+        makeField('下一堂課（台灣時間）', 'nextLesson', invite.data().nextLesson, { max: 160 }),
+        makeField('已完成堂數', 'termCompleted', invite.data().termCompleted ?? 0, { number: true }),
+        makeField('本期總堂數', 'termTotal', invite.data().termTotal ?? 0, { number: true })
+      );
+      const editSave = document.createElement('button');
+      editSave.type = 'submit';
+      editSave.className = 'secondary-button';
+      editSave.textContent = '儲存學員首頁';
+      editForm.append(editSave);
+      editForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const values = new FormData(editForm);
+        const termCompleted = Number(values.get('termCompleted'));
+        const termTotal = Number(values.get('termTotal'));
+        if (!Number.isInteger(termCompleted) || !Number.isInteger(termTotal)
+          || termCompleted < 0 || termTotal < 0 || termTotal > 100
+          || termCompleted > termTotal) {
+          setMessage('請確認已完成堂數不大於本期總堂數，且兩格都在 0～100 之間。', true);
+          return;
+        }
+        editSave.disabled = true;
+        try {
+          await state.sdk.firestore.updateDoc(state.sdk.firestore.doc(
+            state.db, 'temporaryInvites', invite.id), {
+            nextLesson: String(values.get('nextLesson') || '').trim(),
+            termCompleted, termTotal,
+            updatedAt: state.sdk.firestore.serverTimestamp()
+          });
+          await loadTeacher();
+          setMessage('已更新臨時學員首頁的下一堂與本期進度。');
+        } catch { setMessage('儲存失敗，請稍後再試。', true); editSave.disabled = false; }
+      });
+      edit.append(editTitle, editForm);
+      inviteBox.append(edit);
       const revoke = document.createElement('button');
       revoke.type = 'button';
       revoke.className = 'secondary-button';
@@ -1021,7 +1107,8 @@ function teacherDraftCard(id, data, studentDocs, invites = []) {
         teacherNote: String(latest.feedback || '').slice(0, 4000),
         homework: String(latest.homework || '').slice(0, 4000),
         materials: String(latest.materials || '').slice(0, 4000),
-        nextLesson: '', lessons: lessons.slice(-15).map(temporaryLesson),
+        nextLesson: '', termCompleted: 0, termTotal: 0,
+        lessons: lessons.slice(-15).map(temporaryLesson),
         active: true, claimedUid: '',
         expiresAt: Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
         createdAt: serverTimestamp(), updatedAt: serverTimestamp()
@@ -1059,6 +1146,7 @@ function teacherRequestCard(id, data, hasStudentRecord) {
       batch.set(studentRef, {
         uid: id, email: data.email, name: data.displayName || '', active: true,
         nextLesson: '', progress: '', teacherNote: '', homework: '', materials: '',
+        termCompleted: 0, termTotal: 0,
         updatedAt: serverTimestamp()
       });
     }
@@ -1082,6 +1170,7 @@ async function loadTeacher() {
     ]);
     state.teacherStudents = new Map(students.docs.map((item) => [item.id, item.data()]));
     state.teacherDrafts = new Map(drafts.docs.map((item) => [item.id, item.data()]));
+    state.teacherInvites = new Map(temporaryInvites.docs.map((item) => [item.id, item.data()]));
     const requestList = $('#request-list');
     const pending = requests.docs.filter((item) => item.data().status !== 'approved');
     requestList.replaceChildren(...pending.map((item) =>
@@ -1156,8 +1245,11 @@ async function openStudentPreview(uid) {
     }
     const lessons = draftLessons(draft);
     const latest = lessons.at(-1) || {};
+    const invite = [...(state.teacherInvites?.values() || [])].find((item) =>
+      item.recordId === uid.slice(6) && item.active && item.expiresAt?.toMillis() > Date.now());
     renderStudent({
-      name: draft.name || '同學', nextLesson: '',
+      name: draft.name || '同學', nextLesson: invite?.nextLesson || '',
+      termCompleted: invite?.termCompleted, termTotal: invite?.termTotal,
       progress: latest.content || '', teacherNote: latest.feedback || '',
       homework: latest.homework || '', materials: latest.materials || ''
     }, true);
